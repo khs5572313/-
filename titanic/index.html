@@ -216,7 +216,7 @@ float fbm3(vec3 p){ float a=0., s=.5; for(int i=0;i<4;i++){ a+=s*vnoise(p); p*=2
 // Edit timeline (seconds). Historical span 23:40 → 02:20 (~2 h 40 min) compressed into 120 s.
 const KEY = {
   yaw:   pchip([[0, 0], [9, 0], [17, 4.2], [26, 6.5], [40, 7], [120, 7]]),             // bow swings to port (deg)
-  theta: pchip([[0, 0], [25, 0], [35, 0.8], [43, 2], [52, 4.2], [60, 6.5], [66, 10], [68, 12], [120, 12]]), // bow-down trim
+  theta: pchip([[0, 0], [24, 0], [33, 1.3], [43, 3.0], [52, 5.2], [60, 7.4], [66, 10.2], [68, 12], [120, 12]]), // bow-down trim
   sink:  pchip([[0, 0], [25, 0], [35, 0.4], [43, 1.0], [52, 2.0], [60, 3.0], [66, 4.0], [68, 4.5], [120, 4.5]]),
   roll:  pchip([[0, 0], [30, 0], [45, -1.2], [58, 1.0], [66, 2.5], [120, 2.5]]),       // + = list to port
   bowDTheta: pchip([[68, 0], [73, 6], [76, 16], [80, 24], [90, 30], [100, 22], [108, 15], [120, 15]]),
@@ -279,23 +279,23 @@ const SHOTS = [
   { id: 'SHOT 01', name: '충돌 전, 거대한 선박', t0: 0, t1: 12, anchor: 'ship', fov: 34,
     pos: [[0, 200, 4.2, 215], [1, 70, 5.2, 228]], tgt: [[0, 96, 9, 0], [1, -12, 11, 0]] },
   { id: 'SHOT 02', name: '빙산 접촉', t0: 12, t1: 19.4, anchor: 'contact', fov: 36,
-    pos: [[0, 245, 15, 52], [1, 232, 13, 47]], tgt: [[0, 100, 5, 2], [1, 104, 4, 9]] },
+    pos: [[0, 255, 30, 4], [1, 238, 27, 2]], tgt: [[0, 108, 2, 12], [1, 110, 1, 14]] },
   { id: 'SHOT 02', name: '빙산 접촉 · 수중 인서트', t0: 19.4, t1: 22.6, anchor: 'ice', fov: 46, under: true,
-    pos: [[0, 26, -6.5, 18], [1, 22, -6.0, 15]], tgt: [[0, 0, -4.5, 0], [1, -4, -4.5, -1]] },
+    pos: [[0, 44, -6.5, -2.5], [1, 36, -6.2, -2.5]], tgt: [[0, -6, -4.5, -1.5], [1, -12, -4.5, -1.5]] },
   { id: 'SHOT 02', name: '빙산 접촉 · 후미', t0: 22.6, t1: 25, anchor: 'ship', fov: 38,
-    pos: [[0, -55, 15, 118], [1, -62, 15, 116]], tgt: [[0, 35, 7, 12], [1, 28, 7, 14]] },
+    pos: [[0, -40, 48, 105], [1, -52, 46, 100]], tgt: [[0, 40, 0, 16], [1, 34, 0, 18]] },
   { id: 'SHOT 03', name: '침수 진행 (컷어웨이)', t0: 25, t1: 43, anchor: 'ship', fov: 36,
     pos: [[0, 132, 46, 112], [1, 112, 40, 96]], tgt: [[0, 82, -3, 0], [1, 76, -3.5, 0]] },
   { id: 'SHOT 04', name: '선수 침하', t0: 43, t1: 60, anchor: 'ship', fov: 38,
-    pos: [[0, 300, 150, 265], [1, 268, 138, 242]], tgt: [[0, 8, 0, 0], [1, 14, 0, 4]] },
+    pos: [[0, 215, 52, 175], [1, 188, 44, 156]], tgt: [[0, 40, 2, 0], [1, 46, 0, 0]] },
   { id: 'SHOT 05', name: '구조적 파단', t0: 60, t1: 78, anchor: 'ship', fov: 38,
-    pos: [[0, -5, 14, 315], [1, -5, 11, 290]], tgt: [[0, -9, 10, 0], [1, -9, 6, 0]] },
+    pos: [[0, 5, 22, 225], [1, -5, 20, 205]], tgt: [[0, -4, 14, 0], [1, -9, 12, 0]] },
   { id: 'SHOT 06', name: '선미의 마지막 침몰', t0: 78, t1: 95, anchor: 'ship', fov: 36,
-    pos: [[0, -165, 2.6, 140], [1, -195, 3.0, 168]], tgt: 'stern' },
+    pos: [[0, -150, 4.0, 128], [1, -178, 4.5, 150]], tgt: 'stern' },
   { id: 'SHOT 07', name: '수중 하강', t0: 95, t1: 108, anchor: 'bowpart', fov: 44, under: true,
-    pos: [[0, -10, 18, 150], [1, 25, 10, 128]], tgt: [[0, 60, 0, 0], [1, 55, 0, 0]] },
+    pos: [[0, -30, -10, 150], [1, 0, -14, 138]], tgt: [[0, 60, 0, 0], [1, 55, 0, 0]] },
   { id: 'SHOT 08', name: '후일의 해저 잔해', t0: 108, t1: 120, anchor: 'wreck', fov: 42, under: true,
-    pos: [[0, 172, 9, 40], [0.82, 154, 7, 27], [1, 153, 6.9, 26.4]], tgt: [[0, 120, 7, 0], [0.82, 114, 6.5, 0], [1, 113.6, 6.4, 0]] },
+    pos: [[0, 182, 11, 26], [0.82, 165, 9, 17], [1, 164, 8.8, 16.6]], tgt: [[0, 122, 7, 0], [0.82, 118, 6.5, 0], [1, 117.7, 6.4, 0]] },
 ];
 SHOTS.forEach(s => {
   const mk = (keys) => [1, 2, 3].map(j => pchip(keys.map(k => [k[0], k[j]])));
@@ -345,8 +345,8 @@ scene.background = FOG_NIGHT.clone();
 
 const hemi = new THREE.HemisphereLight(0x3d5070, 0x07090c, 1.15); scene.add(hemi);
 const key = new THREE.DirectionalLight(0x93abd2, 0.75); key.position.set(-300, 420, 260); scene.add(key);
-const rim = new THREE.DirectionalLight(0x6b7fa6, 0.45); rim.position.set(300, 160, -380); scene.add(rim);
-const flashLight = new THREE.PointLight(0xfff4e0, 0, 1600, 1.2); scene.add(flashLight);
+const rim = new THREE.DirectionalLight(0x7f93bb, 0.45); rim.position.set(300, 160, -380); scene.add(rim); scene.add(rim.target);
+const flashLight = new THREE.PointLight(0xfff4e0, 0, 900, 1.2); scene.add(flashLight);
 
 const SHARED = { cut: { value: 0 }, dmgFrom: { value: 200 }, time: { value: 0 }, breakAmt: { value: 0 } };
 
@@ -387,7 +387,7 @@ function makeHullMaterial(partSign, rust = 0) {
         col = mix(col, vec3(0.0), seam);
         if (uRust > 0.5) {
           float n = fbm3(vLocal*vec3(0.18,0.4,0.4));
-          vec3 rustA = vec3(0.23,0.10,0.045), rustB = vec3(0.42,0.2,0.08), silt = vec3(0.32,0.29,0.22);
+          vec3 rustA = vec3(0.12,0.05,0.025), rustB = vec3(0.27,0.12,0.05), silt = vec3(0.22,0.2,0.16);
           col = mix(rustA, rustB, n);
           col = mix(col, silt, smoothstep(0.55,0.75, fbm3(vLocal*0.07+3.0)) * step(0.0, vLocal.y-2.0) * 0.7);
         }
@@ -408,7 +408,7 @@ const wreckVcolMat = new THREE.MeshStandardMaterial({ color: 0x5a3220, roughness
 wreckVcolMat.onBeforeCompile = (sh) => {
   sh.vertexShader = 'varying vec3 vP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;');
   sh.fragmentShader = 'varying vec3 vP;\n' + GLSL_NOISE + '\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-    float n=fbm3(vP*0.35); diffuseColor.rgb = mix(vec3(0.2,0.09,0.04), vec3(0.45,0.24,0.11), n);
+    float n=fbm3(vP*0.35); diffuseColor.rgb = mix(vec3(0.11,0.05,0.025), vec3(0.27,0.13,0.06), n);
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3,0.28,0.22), smoothstep(0.6,0.8,fbm3(vP*0.1+7.)));`);
 };
 wreckVcolMat.customProgramCacheKey = () => 'wreckv';
@@ -525,7 +525,7 @@ const breachTex = (() => {
 const parts = [new THREE.Group(), new THREE.Group()];   // 0 = bow section, 1 = stern section
 parts.forEach(p => { p.matrixAutoUpdate = false; scene.add(p); });
 const partOf = (x) => x >= XB ? 0 : 1;
-const superBoxes = [[], []], railSegs = [[], []], wireSegs = [[], []];
+const superBoxes = [[], []], railSegs = [[], []], wireSegs = [[], []], funnelGeos = [[], []];
 function addBox(x0, x1, y0, y1, z0, z1, hex) {
   if (x1 <= XB) superBoxes[1].push(box(x0, x1, y0, y1, z0, z1, hex));
   else if (x0 >= XB) superBoxes[0].push(box(x0, x1, y0, y1, z0, z1, hex));
@@ -569,11 +569,10 @@ FUNNELS.forEach((fx, i) => {
   const yb = 17.6, h1 = 15.2, h2 = 4.4, rake = 2.2 * D2R;
   const casing = box(fx - 6, fx + 6, yb, yb + 2.6, -4.6, 4.6, WHITE); addGeo(casing, fx);
   const mk = (y0, h, hex, open) => { const g = new THREE.CylinderGeometry(1, 1, h, 28, 1, open).toNonIndexed(); g.scale(3.7, 1, 2.9); g.translate(0, y0 + h / 2 - yb, 0); g.rotateZ(rake); g.translate(fx, yb, 0); return colorize(g, hex); };
-  addGeo(mk(yb, h1, BUFF, true), fx);
-  addGeo(mk(yb + h1, h2, FBLACK, true), fx);
-  const inner = new THREE.CircleGeometry(1, 28).toNonIndexed(); inner.rotateX(-Math.PI / 2); inner.scale(3.5, 1, 2.7); inner.translate(0, h1 + h2 - 0.6, 0); inner.rotateZ(rake); inner.translate(fx, yb, 0); addGeo(colorize(inner, 0x050505), fx);
+  funnelGeos[partOf(fx)].push(mk(yb, h1, BUFF, true), mk(yb + h1, h2, FBLACK, true));
+  const inner = new THREE.CircleGeometry(1, 28).toNonIndexed(); inner.rotateX(-Math.PI / 2); inner.scale(3.5, 1, 2.7); inner.translate(0, h1 + h2 - 0.6, 0); inner.rotateZ(rake); inner.translate(fx, yb, 0); funnelGeos[partOf(fx)].push(colorize(inner, 0x050505));
   // steam pipes ahead of funnel
-  for (const dz of [-0.9, 0.9]) { const g = new THREE.CylinderGeometry(0.28, 0.28, h1 + h2 + 0.8, 8).toNonIndexed(); g.translate(0, (h1 + h2 + 0.8) / 2, 0); g.rotateZ(rake); g.translate(fx + 4.1, yb, dz); addGeo(colorize(g, BUFF), fx); }
+  for (const dz of [-0.9, 0.9]) { const g = new THREE.CylinderGeometry(0.28, 0.28, h1 + h2 + 0.8, 8).toNonIndexed(); g.translate(0, (h1 + h2 + 0.8) / 2, 0); g.rotateZ(rake); g.translate(fx + 4.1, yb, dz); funnelGeos[partOf(fx)].push(colorize(g, BUFF)); }
   // funnel stays
   const top = [fx - Math.sin(rake) * 15, yb + 15, 0];
   for (const s of [-1, 1]) for (const dx of [-9, 0, 9]) addSeg([top[0], top[1], s * 2.7], [fx + dx, 17.8, s * 11.5], wireSegs);
@@ -583,8 +582,8 @@ const MASTS = [{ x: 100, top: 61 }, { x: -80, top: 57 }];
 const mastTops = [];
 MASTS.forEach((m, i) => {
   const yb = deckYAt(m.x), h = m.top - yb, rake = 2 * D2R;
-  const g = new THREE.CylinderGeometry(0.35, 0.7, h, 10).toNonIndexed(); g.translate(0, h / 2, 0); g.rotateZ(rake); g.translate(m.x, yb, 0);
-  addGeo(colorize(g, 0x8a7a5a), m.x);
+  const g = new THREE.CylinderGeometry(0.45, 0.85, h, 10).toNonIndexed(); g.translate(0, h / 2, 0); g.rotateZ(rake); g.translate(m.x, yb, 0);
+  addGeo(colorize(g, 0xb39a6c), m.x);
   const tx = m.x - Math.sin(rake) * h; mastTops.push(new THREE.Vector3(tx, m.top, 0));
   if (i === 0) { const nest = new THREE.CylinderGeometry(1.1, 1.1, 1.6, 12).toNonIndexed(); nest.translate(m.x - Math.sin(rake) * 29, yb + 29, 0); addGeo(colorize(nest, 0x6a5a40), m.x); }
   // stays: to stem/stern and shrouds
@@ -639,31 +638,32 @@ for (let p = 0; p < 2; p++) {
   parts[p].add(im); parts[p].add(hm); winMeshes.push(im); haloMeshes.push(hm);
 }
 // rudder & propellers (visible when the stern rises)
-addBox(-134.2, -131.2, -9.6, 1.0, -0.4, 0.4, 0x4a1a12);
+addBox(-134.6, -129.6, -10.5, 3.5, -0.5, 0.5, 0x4a1a12);
 function prop(x, z, r, blades) {
   const gs = [];
-  for (let b = 0; b < blades; b++) { const g = new THREE.BoxGeometry(0.25, r, 1.4).toNonIndexed(); g.translate(0, r / 2, 0); g.rotateX(b * Math.PI * 2 / blades + 0.3); g.translate(x, -6.2, z); gs.push(colorize(g, 0x8a6a3a)); }
+  for (let b = 0; b < blades; b++) { const g = new THREE.SphereGeometry(1, 10, 6).toNonIndexed(); g.scale(0.25, r / 2, r * 0.42); g.translate(0, r / 2, 0); g.rotateX(b * Math.PI * 2 / blades + 0.3); g.translate(x, -6.2, z); gs.push(colorize(g, 0x8a6a3a)); }
   const hub = new THREE.SphereGeometry(0.8, 10, 8).toNonIndexed(); hub.translate(x, -6.2, z); gs.push(colorize(hub, 0x8a6a3a));
   const shaft = new THREE.CylinderGeometry(0.4, 0.4, 14, 8).toNonIndexed(); shaft.rotateZ(Math.PI / 2); shaft.translate(x + 7, -6.2, z); gs.push(colorize(shaft, 0x3a1a10));
   gs.forEach(g => superBoxes[1].push(g));
 }
-prop(-128.8, 0, 2.5, 4); prop(-117, -6.6, 3.6, 3); prop(-117, 6.6, 3.6, 3);
+prop(-127.6, 0, 2.6, 4); prop(-117, -6.8, 3.7, 3); prop(-117, 6.8, 3.7, 3);
 // lifeboat davits
 const BOAT_X = [66, 58, 46, 38, -26, -34, -42, -50];
 BOAT_X.forEach(x => { for (const s of [-1, 1]) for (const dx of [-3.2, 3.2]) { const g = box(x + dx - 0.15, x + dx + 0.15, 17.6, 20.4, s * 12.1 - 0.15, s * 12.1 + 0.15, 0x777770); addGeo(g, x); addSeg([x + dx, 20.4, s * 12.1], [x + dx, 20.6, s * 13.6]); } });
 
 // merge static per part
-const superMeshes = [];
+const superMeshes = [], funnelMeshes = [], wireMeshes = [];
 for (let p = 0; p < 2; p++) {
   const m = new THREE.Mesh(mergeGeos(superBoxes[p]), vcolMat); parts[p].add(m); superMeshes.push(m);
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(railSegs[p], 3));
   parts[p].add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0x8d8c86, transparent: true, opacity: 0.85 })));
   const wg = new THREE.BufferGeometry(); wg.setAttribute('position', new THREE.Float32BufferAttribute(wireSegs[p], 3));
-  parts[p].add(new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x5a5c60, transparent: true, opacity: 0.7 })));
+  const wl = new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: 0x3e4044, transparent: true, opacity: 0.4 })); parts[p].add(wl); wireMeshes.push(wl);
+  const fm = new THREE.Mesh(mergeGeos(funnelGeos[p]), vcolMat); parts[p].add(fm); funnelMeshes.push(fm);
 }
 // cross-part wires (antenna between masts): updated per frame, hidden once they would stretch
 const antennaGeo = new THREE.BufferGeometry(); antennaGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12), 3));
-const antenna = new THREE.LineSegments(antennaGeo, new THREE.LineBasicMaterial({ color: 0x5a5c60, transparent: true, opacity: 0.7 }));
+const antenna = new THREE.LineSegments(antennaGeo, new THREE.LineBasicMaterial({ color: 0x3e4044, transparent: true, opacity: 0.4 }));
 antenna.frustumCulled = false; scene.add(antenna);
 
 // ---- lifeboats (individual, world space)
@@ -751,24 +751,29 @@ const FILL = [pchip([[16.6, 0], [24, 0.45], [32, 1]]), pchip([[17.2, 0], [26, 0.
   pchip([[19.4, 0], [30, 0.3], [44, 1]]), pchip([[20.6, 0], [33, 0.25], [50, 0.95], [60, 1]]), pchip([[30, 0], [40, 0.12], [52, 0.6], [62, 1]])];
 
 // ======================================================== ICEBERG
+function weld(g0) {
+  const p = g0.attributes.position, map = new Map(), pos = [], idx = [];
+  for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`; let j = map.get(k); if (j === undefined) { j = pos.length / 3; map.set(k, j); pos.push(p.getX(i), p.getY(i), p.getZ(i)); } idx.push(j); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); return g;
+}
 const icebergGeo = (() => {
-  const g = new THREE.IcosahedronGeometry(1, 5), n = makeNoise(4141), p = g.attributes.position, col = new Float32Array(p.count * 3);
+  const g = weld(new THREE.IcosahedronGeometry(1, 6)), n = makeNoise(4141), p = g.attributes.position, col = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {
     const d = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)).normalize();
     const n1 = n.fbm(d.x * 1.7 + 3, d.y * 1.7, d.z * 1.7, 4), n2 = n.fbm(d.x * 5 + 9, d.y * 5, d.z * 5, 3);
-    let r = 1 + 0.5 * n1 + 0.13 * n2 + 0.05 * n.fbm(d.x * 13, d.y * 13, d.z * 13, 2);
+    let r = 1 + 0.5 * n1 + 0.13 * n2 + 0.045 * n.fbm(d.x * 13, d.y * 13, d.z * 13, 3) + 0.02 * n(d.x * 40, d.y * 40, d.z * 40);
     let x = d.x * r * 23, z = d.z * r * 17, y = d.y * r;
     if (y > 0) { const ridge = Math.max(0, 1 - Math.abs(d.x * 1.3 + 0.35)) * Math.max(0, n.fbm(d.x * 2.2, 5, d.z * 2.2, 2) + 0.4); y = y * 15 * (1 + 1.25 * ridge); }
     else { y *= 40; x *= 1.12; z *= 1.08; if (d.z < -0.2 && y < -2 && y > -16) z -= 3.6 * Math.sin(Math.PI * clamp((-y - 2) / 14, 0, 1)) * (-d.z); }  // underwater spur toward the ship
     p.setXYZ(i, x, y, z);
     const crev = clamp(0.5 + n2 * 2.2, 0, 1), under = y < 0 ? 1 : 0;
-    const c = new THREE.Color().setRGB(lerp(0.52, 0.8, crev), lerp(0.6, 0.84, crev), lerp(0.68, 0.88, crev));
+    const c = new THREE.Color().setRGB(lerp(0.5, 0.8, crev), lerp(0.55, 0.83, crev), lerp(0.58, 0.84, crev));
     if (under) c.lerp(new THREE.Color(0.3, 0.55, 0.6), 0.5);
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
 })();
-const iceberg = new THREE.Mesh(icebergGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0, flatShading: true, emissive: 0x081218, emissiveIntensity: 1 }));
+const iceberg = new THREE.Mesh(icebergGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0, emissive: 0x050b10, emissiveIntensity: 1 }));
 scene.add(iceberg);
 // place so the above-water mass clears the hull (~1.2 m) while the underwater spur grazes it
 const ICE = (() => {
@@ -820,7 +825,7 @@ function updateIceChunks(t) {
       const p0 = new THREE.Vector3(xl, c.y0, halfWidth(xl, c.y0) + 0.6).applyMatrix4(sm);
       const F = shipFrame(c.ts);
       _o.position.copy(p0).addScaledVector(F.s, c.vo * dt).addScaledVector(F.f, c.va * dt); _o.position.y = p0.y + c.vu * dt - 4.9 * dt * dt;
-      if (_o.position.y < 0) _o.position.y = Math.max(-1.2, _o.position.y * 0.05);
+      if (_o.position.y < 0.2) _o.scale.setScalar(0.0001);
       _o.rotation.set(c.rx + dt * 2, c.ry + dt * 1.3, 0); _o.scale.setScalar(c.s);
     }
     _o.updateMatrix(); im.setMatrixAt(i, _o.matrix);
@@ -844,7 +849,7 @@ function pointsSystem(n, color, size, opacity, additive = true) {
 const spray = pointsSystem(420, 0xdbe9f5, 1.0, 0.75);
 const steam = pointsSystem(260, 0xc9d0d8, 9, 0.16, false);
 const bubbles = pointsSystem(900, 0xb8e6f0, 0.5, 0.65);
-const snow = pointsSystem(1400, 0xa8b8b0, 0.22, 0.6);
+const snow = pointsSystem(1400, 0x8a9a98, 0.14, 0.35);
 const stars = (() => {
   const r = mulberry32(1517), n = 3200, P = new Float32Array(n * 3), S = new Float32Array(n), A = new Float32Array(n);
   for (let i = 0; i < n; i++) { const u = r() * 2 - 1, th = r() * Math.PI * 2, y = Math.abs(u) * 0.98 + 0.02, rr = Math.sqrt(1 - y * y); P.set([Math.cos(th) * rr * 9000, y * 9000, Math.sin(th) * rr * 9000], i * 3); const m = Math.pow(r(), 6); S[i] = 14 + m * 46; A[i] = 0.25 + 0.75 * m; }
@@ -948,7 +953,7 @@ const ocean = (() => {
           float glint = streak(uSegA0,uSegB0)*uLights.x + streak(uSegA1,uSegB1)*uLights.y;
           float sparkle = 0.35+1.3*pow(vnoise(vec3(vW.xz*vec2(0.9,2.4),uTime*1.4)),3.);
           col += vec3(1.0,0.62,0.28)*glint*sparkle*0.4;
-          if(uFlash>0.){ float fd=length(vW.xz-uFlashP.xz); col += vec3(0.9,0.92,1.0)*uFlash*(0.04+0.5*pow(max(dot(R,normalize(uFlashP-vW)),0.),60.)) * exp(-fd/1500.); }
+          if(uFlash>0.){ float fd=length(vW.xz-uFlashP.xz); col += vec3(0.9,0.92,1.0)*uFlash*(0.01+0.5*pow(max(dot(R,normalize(uFlashP-vW)),0.),60.)) * exp(-fd/1500.); }
           col += vec3(0.55,0.62,0.68)*foam*0.55;
           float fog=1.-exp(-pow(uFogD*dist,2.)); col=mix(col,uFogC,fog);
           gl_FragColor=vec4(col, mix(uOp,1.,max(fog,foam*0.6)));
@@ -989,13 +994,21 @@ const wreck = new THREE.Group(); wreck.position.copy(WRECK_POS); scene.add(wreck
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3)); inner.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0x6a3a20 })));
   const r = mulberry32(3800), N = 420, cone = new THREE.ConeGeometry(0.25, 1, 5).rotateX(Math.PI);
   const im = new THREE.InstancedMesh(cone, new THREE.MeshStandardMaterial({ color: 0x7a3c18, roughness: 1 }), N);
-  for (let i = 0; i < N; i++) { const x = XB + 8 + r() * 125, y = 2 + r() * (sheer(x) - 2.5), s = r() < 0.5 ? -1 : 1; _o.position.set(x, y, s * (halfWidth(x, y) + 0.15)); _o.rotation.set(0, 0, 0); const L = 0.6 + r() * 2.8; _o.scale.set(1 + r(), L, 1 + r()); _o.position.y -= L / 2; _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); }
+  for (let i = 0; i < N; i++) { const x = XB + 8 + r() * 125, y = 2 + r() * (sheer(x) - 2.5), s = r() < 0.5 ? -1 : 1; _o.position.set(x, y, s * (halfWidth(x, y) + 0.05)); _o.rotation.set(0, 0, 0); const L = 0.5 + r() * 2.2; _o.scale.set(0.35 + r() * 0.4, L, 0.35 + r() * 0.4); _o.position.y -= L / 2; _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); }
   inner.add(im);
+  const ph = []; const rr = mulberry32(12);
+  for (const row of [4.4, 6.8, 9.2]) for (let x = XB + 12; x < 124; x += 2.4) { if (rr() < 0.3) continue; const w = halfWidth(x, row); for (const s2 of [-1, 1]) { const g = new THREE.CircleGeometry(0.3, 8).toNonIndexed(); g.rotateY(s2 > 0 ? 0 : Math.PI); g.translate(x, row, s2 * (w + 0.03)); ph.push(colorize(g, 0x050302)); } }
+  inner.add(new THREE.Mesh(mergeGeos(ph), new THREE.MeshBasicMaterial({ vertexColors: true })));
+  const fitt = [];
+  for (const s2 of [-1, 1]) { fitt.push(box(124, 128.5, 6.5, 9.0, s2 * (halfWidth(126, 8) - 0.1) - 0.4, s2 * (halfWidth(126, 8) - 0.1) + 0.4, 0)); }
+  for (const [x, z] of [[118, -3], [118, 3], [112, 0]]) { const g = new THREE.CylinderGeometry(0.7, 0.9, 1.1, 12).toNonIndexed(); g.translate(x, deckYAt(x) + 0.55, z); fitt.push(g); }
+  const ac = new THREE.BoxGeometry(0.6, 4, 0.6).toNonIndexed(); ac.translate(121, deckYAt(121) + 2, 0); fitt.push(ac);
+  inner.add(new THREE.Mesh(mergeGeos(fitt), wreckVcolMat));
   // seabed
   const sb = new THREE.PlaneGeometry(1400, 1400, 180, 180).rotateX(-Math.PI / 2), n = makeNoise(55), p = sb.attributes.position, col = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i);
-    let y = n.fbm(x * 0.01, 0, z * 0.01, 4) * 6 + n(x * 0.12, 3, z * 0.12) * 0.35;
+    let y = n.fbm(x * 0.01, 0, z * 0.01, 4) * 2.2 * smooth01((Math.hypot(x - 60, z) - 90) / 200 + 0.25) + n(x * 0.12, 3, z * 0.12) * 0.3;
     const dHull = Math.abs(z) - halfWidth(clamp(x, XB + 6, 134), 0);
     if (x > XB && x < 150) y += 3.2 * Math.exp(-Math.max(0, dHull) / 7) * smooth01((x - 30) / 90);  // mud ridge pushed up at the bow
     p.setY(i, y - 0.5);
@@ -1048,6 +1061,7 @@ function applyState(t) {
   const a = mastTops[0].clone().applyMatrix4(partM[0]), b = mastTops[1].clone().applyMatrix4(partM[1]);
   const arr = antennaGeo.attributes.position.array; arr.set([a.x, a.y, a.z + 0.6, b.x, b.y, b.z + 0.6, a.x, a.y, a.z - 0.6, b.x, b.y, b.z - 0.6]); antennaGeo.attributes.position.needsUpdate = true;
   antenna.visible = t < 68.6;
+  funnelMeshes[0].visible = wireMeshes[0].visible = t < 82;   // torn away during the plunge (off-screen)
   updateBoats(t);
   updateIceChunks(t);
   // spray at contact
@@ -1095,7 +1109,7 @@ function applyState(t) {
       if (dt > 2.2 && dt < 6.2) { const f = Math.exp(-(dt - 2.2) * 1.2); if (f > flash) { flash = f; fp = apex; } }
     });
     rocketPts.pos.needsUpdate = rocketPts.size.needsUpdate = rocketPts.alpha.needsUpdate = true;
-    flashLight.intensity = flash * 2.6e5; if (fp) flashLight.position.copy(fp);
+    flashLight.intensity = flash * 700; if (fp) flashLight.position.copy(fp);
     ocean.material.uniforms.uFlash.value = flash; if (fp) ocean.material.uniforms.uFlashP.value.copy(fp);
   }
   // bubbles: contact insert, flooding, sinking parts
@@ -1137,7 +1151,7 @@ function applyState(t) {
   const st = new THREE.Vector3(-70, 0, 0).applyMatrix4(partM[1]);
   U.uDist.value[0].set(H0.x, H0.z, 45, sstep(66, 70, t) * (1 - sstep(80, 90, t)) * 0.9);
   U.uDist.value[1].set(H1.x + 20, H1.z, 60, sstep(74, 78, t) * (1 - sstep(84, 92, t)) * 0.7);
-  U.uDist.value[2].set(st.x, st.z, 55, sstep(88, 92, t) * (1 - sstep(100, 112, t)) * 1.0);
+  U.uDist.value[2].set(st.x, st.z, 55, sstep(88, 92, t) * (1 - sstep(93.5, 97, t)) * 0.9);
   U.uDist.value[3].set(0, 0, 0, 0);
   // ice visible only near the surface scenes
   iceberg.visible = t < 25;
@@ -1169,7 +1183,7 @@ function cameraAt(t) {
   if (s.anchor === 'bowpart') {
     const yaw = KEY.yaw(t) * D2R, F = { f: new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)), s: new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)) };
     const c = new THREE.Vector3(55, 0, 0).applyMatrix4(partMatrix(0, t, new THREE.Matrix4()));
-    const cl = new THREE.Vector3(55, 0, 0).applyMatrix4(partMatrix(0, t - 1.2, new THREE.Matrix4()));
+    const cl = new THREE.Vector3(55, 0, 0).applyMatrix4(partMatrix(0, lerp(99, t, 0.25), new THREE.Matrix4()));
     const P = cl.clone().addScaledVector(F.f, pos.x).add(new THREE.Vector3(0, pos.y, 0)).addScaledVector(F.s, pos.z);
     return { pos: P, tgt: c, fov: s.fov, s };
   }
@@ -1190,11 +1204,13 @@ function applyCameraAndEnv(t) {
   sky.visible = stars.visible = !under;
   sky.position.copy(camera.position); stars.position.copy(camera.position);
   // light rigs
-  hemi.intensity = deep ? 0.04 : under ? 0.6 : (t > 60 ? 2.1 : 1.7);
+  hemi.intensity = deep ? 0.05 : under ? 1.0 : (t > 60 ? 2.1 : 1.7);
   hemi.color.setHex(under ? 0x2f6070 : 0x3d5070);
-  key.intensity = deep ? 0.0 : under ? 0.4 : 1.1; rim.intensity = deep ? 0 : under ? 0.3 : 0.7;
+  key.intensity = deep ? 0.0 : under ? 0.75 : 1.1; rim.intensity = deep ? 0 : under ? 0.6 : (0.7 + 1.1 * sstep(60, 66, t));
+  { const d = new THREE.Vector3().subVectors(c.tgt, c.pos).setY(0).normalize(); rim.position.copy(c.tgt).addScaledVector(d, 400).add(new THREE.Vector3(0, 160, 0)); rim.target.position.copy(c.tgt); rim.target.updateMatrixWorld(); }
+  renderer.toneMappingExposure = deep ? 1.0 : under ? 1.35 : (1.0 + 0.3 * sstep(60, 68, t));
   rov.forEach((s, i) => {
-    s.intensity = deep ? 380 : 0;
+    s.intensity = deep ? 260 : 0;
     const side = new THREE.Vector3().crossVectors(new THREE.Vector3().subVectors(c.tgt, c.pos).normalize(), new THREE.Vector3(0, 1, 0)).normalize();
     s.position.copy(c.pos).addScaledVector(side, i ? 2.2 : -2.2).add(new THREE.Vector3(0, -1.2, 0)); s.target.position.copy(c.tgt).addScaledVector(side, i ? 6 : -6);
   });
@@ -1256,7 +1272,7 @@ function composite(t, camInfo) {
   for (const c of CAPTIONS) {
     const a = capAlpha(c, t); if (a <= 0) continue; ctx.globalAlpha = a;
     if (c.kind === 'title') {
-      const y = Hh * 0.42; const tg = ctx.createRadialGradient(W / 2, y + 40 * S, 10, W / 2, y + 40 * S, 520 * S); tg.addColorStop(0, 'rgba(0,0,0,0.55)'); tg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = tg; ctx.fillRect(0, 0, W, Hh);
+      const y = Hh * 0.2; const tg = ctx.createRadialGradient(W / 2, y + 40 * S, 10, W / 2, y + 40 * S, 520 * S); tg.addColorStop(0, 'rgba(0,0,0,0.55)'); tg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = tg; ctx.fillRect(0, 0, W, Hh);
       drawText(ctx, 'TITANIC', W / 2, y, `700 ${Math.round(128 * S)}px NSerifKR`, '#efe6d2', 'center', 38 * S);
       drawText(ctx, 'THE FINAL NIGHT', W / 2, y + 66 * S, `700 ${Math.round(34 * S)}px NSerifKR`, '#d8b27a', 'center', 14 * S);
       drawText(ctx, '타이타닉: 마지막 밤', W / 2, y + 118 * S, `700 ${Math.round(32 * S)}px NSerifKR`, '#e5ddcc', 'center', 4 * S);
@@ -1276,6 +1292,7 @@ function composite(t, camInfo) {
       drawText(ctx, c.text, W / 2, Hh - 150 * S, `700 ${Math.round(38 * S)}px NSKR`, '#f1eadb', 'center');
       if (c.sub) drawText(ctx, c.sub, W / 2, Hh - 104 * S, `400 ${Math.round(25 * S)}px NSKR`, '#c4bcab', 'center');
     } else if (c.kind === 'end') {
+      ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.fillRect(0, 0, W, Hh);
       drawText(ctx, c.text, W / 2, Hh * 0.5, `700 ${Math.round(40 * S)}px NSerifKR`, '#efe6d2', 'center', 2 * S);
       drawText(ctx, '1912. 4. 15.', W / 2, Hh * 0.5 + 56 * S, `700 ${Math.round(26 * S)}px NSerifKR`, '#d8b27a', 'center', 6 * S);
     }
