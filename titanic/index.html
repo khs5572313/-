@@ -264,7 +264,8 @@ const shipFrame = (t) => { const yaw = KEY.yaw(t) * D2R; return { o: shipPos(t),
 const frameToWorld = (F, x, y, z) => F.o.clone().addScaledVector(F.f, x).add(new THREE.Vector3(0, y, 0)).addScaledVector(F.s, z);
 
 // lights: on until 62, flicker 62–67.6, out at ~67.7
-function lightLevel(t, i) {
+function lightLevel(t, i, x = 0) {
+  const off = 0.9 * (1 - (x + 134.5) / 269); t = t - off;
   if (t < 62) return 1;
   if (t > 67.9) return 0;
   if (t > 66.75 && t < 66.95) return 1.25;
@@ -295,7 +296,7 @@ const SHOTS = [
   { id: 'SHOT 07', name: '수중 하강', t0: 95, t1: 108, anchor: 'bowpart', fov: 44, under: true,
     pos: [[0, -30, -10, 150], [1, 0, -14, 138]], tgt: [[0, 60, 0, 0], [1, 55, 0, 0]] },
   { id: 'SHOT 08', name: '후일의 해저 잔해', t0: 108, t1: 120, anchor: 'wreck', fov: 42, under: true,
-    pos: [[0, 182, 11, 26], [0.82, 165, 9, 17], [1, 164, 8.8, 16.6]], tgt: [[0, 122, 7, 0], [0.82, 118, 6.5, 0], [1, 117.7, 6.4, 0]] },
+    pos: [[0, 184, 12, 15], [0.82, 166, 10, 10], [1, 165, 9.9, 9.7]], tgt: [[0, 126, 6.5, 0], [0.82, 122, 6, 0], [1, 121.7, 6, 0]] },
 ];
 SHOTS.forEach(s => {
   const mk = (keys) => [1, 2, 3].map(j => pchip(keys.map(k => [k[0], k[j]])));
@@ -392,9 +393,10 @@ function makeHullMaterial(partSign, rust = 0) {
           col = mix(col, silt, smoothstep(0.55,0.75, fbm3(vLocal*0.07+3.0)) * step(0.0, vLocal.y-2.0) * 0.7);
         }
         if (!gl_FrontFacing) col = vec3(0.2,0.19,0.18);
-        diffuseColor.rgb = col;`)
+        diffuseColor.rgb = col;
+        vec3 underFill = cameraPosition.y < 0.0 ? vec3(0.02,0.07,0.08) * (1.0 - 0.45*max(strake,butt)) * (1.0 - seam) : vec3(0.0);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vec3(0.25,0.75,0.95) * cutEdge * 2.2;`)
+        totalEmissiveRadiance += vec3(0.25,0.75,0.95) * cutEdge * 2.2 + underFill * (1.0 - uRust);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = uRust > 0.5 ? 1.0 : roughnessFactor;`);
   };
@@ -730,7 +732,7 @@ COMP.forEach(([a, b], i) => {
     uniforms: { uLevel: { value: -100 }, uTime: SHARED.time, uA: { value: 0 } },
     vertexShader: `varying vec3 vW; varying vec3 vN; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `uniform float uLevel,uTime,uA; varying vec3 vW; varying vec3 vN;
-      void main(){ if(vW.y>uLevel) discard; float f=0.55+0.45*abs(vN.y); vec3 c=vec3(0.12,0.55,0.68)*f; gl_FragColor=vec4(c, 0.55*uA); }`,
+      void main(){ if(vW.y>uLevel) discard; float f=0.55+0.45*abs(vN.y); vec3 c=vec3(0.07,0.33,0.44)*f; gl_FragColor=vec4(c, 0.6*uA); }`,
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
   });
   const g = mergeGeos([vol.hull, vol.caps]);
@@ -740,7 +742,7 @@ COMP.forEach(([a, b], i) => {
     vertexShader: `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
     fragmentShader: GLSL_HULL + GLSL_NOISE + `uniform mat4 uInv; uniform float uX0,uX1,uTime,uA; varying vec3 vW;
       void main(){ vec3 l=(uInv*vec4(vW,1.)).xyz; if(l.x<uX0||l.x>uX1||abs(l.z)>halfWidth(l.x,l.y)*0.97||l.y<keelY(l.x)) discard;
-        float r=vnoise(vec3(vW.xz*0.8,uTime*1.5)); vec3 c=mix(vec3(0.25,0.75,0.88),vec3(0.75,0.95,1.0),r*r); gl_FragColor=vec4(c,0.8*uA); }`,
+        float r=vnoise(vec3(vW.xz*0.8,uTime*1.5)); vec3 c=mix(vec3(0.14,0.45,0.56),vec3(0.45,0.7,0.78),r*r); gl_FragColor=vec4(c,0.8*uA); }`,
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
   });
   const cap = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), capMat); cap.renderOrder = 4; floodGroup.add(cap);
@@ -773,7 +775,7 @@ const icebergGeo = (() => {
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
 })();
-const iceberg = new THREE.Mesh(icebergGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0, emissive: 0x050b10, emissiveIntensity: 1 }));
+const iceberg = new THREE.Mesh(icebergGeo, new THREE.MeshStandardMaterial({ color: 0xd8cfc4, vertexColors: true, roughness: 0.6, metalness: 0, emissive: 0x06090b, emissiveIntensity: 1 }));
 scene.add(iceberg);
 // place so the above-water mass clears the hull (~1.2 m) while the underwater spur grazes it
 const ICE = (() => {
@@ -847,7 +849,7 @@ function pointsSystem(n, color, size, opacity, additive = true) {
   return { pts, g, n, pos: g.attributes.position, size: g.attributes.aSize, alpha: g.attributes.aAlpha };
 }
 const spray = pointsSystem(420, 0xdbe9f5, 1.0, 0.75);
-const steam = pointsSystem(260, 0xc9d0d8, 9, 0.16, false);
+const steam = pointsSystem(260, 0xa9b0b8, 7, 0.08, false);
 const bubbles = pointsSystem(900, 0xb8e6f0, 0.5, 0.65);
 const snow = pointsSystem(1400, 0x8a9a98, 0.14, 0.35);
 const stars = (() => {
@@ -951,10 +953,10 @@ const ocean = (() => {
           vec3 deep=vec3(0.004,0.012,0.02);
           col=mix(deep,refl,F);
           float glint = streak(uSegA0,uSegB0)*uLights.x + streak(uSegA1,uSegB1)*uLights.y;
-          float sparkle = 0.35+1.3*pow(vnoise(vec3(vW.xz*vec2(0.9,2.4),uTime*1.4)),3.);
+          float sparkle = mix(0.55+1.0*pow(vnoise(vec3(vW.xz*vec2(0.3,0.9),uTime*1.1)),2.), 0.9, smoothstep(60.,260.,dist));
           col += vec3(1.0,0.62,0.28)*glint*sparkle*0.4;
           if(uFlash>0.){ float fd=length(vW.xz-uFlashP.xz); col += vec3(0.9,0.92,1.0)*uFlash*(0.01+0.5*pow(max(dot(R,normalize(uFlashP-vW)),0.),60.)) * exp(-fd/1500.); }
-          col += vec3(0.55,0.62,0.68)*foam*0.55;
+          col += vec3(0.5,0.56,0.62)*foam*0.3;
           float fog=1.-exp(-pow(uFogD*dist,2.)); col=mix(col,uFogC,fog);
           gl_FragColor=vec4(col, mix(uOp,1.,max(fog,foam*0.6)));
         } else {
@@ -1000,7 +1002,6 @@ const wreck = new THREE.Group(); wreck.position.copy(WRECK_POS); scene.add(wreck
   for (const row of [4.4, 6.8, 9.2]) for (let x = XB + 12; x < 124; x += 2.4) { if (rr() < 0.3) continue; const w = halfWidth(x, row); for (const s2 of [-1, 1]) { const g = new THREE.CircleGeometry(0.3, 8).toNonIndexed(); g.rotateY(s2 > 0 ? 0 : Math.PI); g.translate(x, row, s2 * (w + 0.03)); ph.push(colorize(g, 0x050302)); } }
   inner.add(new THREE.Mesh(mergeGeos(ph), new THREE.MeshBasicMaterial({ vertexColors: true })));
   const fitt = [];
-  for (const s2 of [-1, 1]) { fitt.push(box(124, 128.5, 6.5, 9.0, s2 * (halfWidth(126, 8) - 0.1) - 0.4, s2 * (halfWidth(126, 8) - 0.1) + 0.4, 0)); }
   for (const [x, z] of [[118, -3], [118, 3], [112, 0]]) { const g = new THREE.CylinderGeometry(0.7, 0.9, 1.1, 12).toNonIndexed(); g.translate(x, deckYAt(x) + 0.55, z); fitt.push(g); }
   const ac = new THREE.BoxGeometry(0.6, 4, 0.6).toNonIndexed(); ac.translate(121, deckYAt(121) + 2, 0); fitt.push(ac);
   inner.add(new THREE.Mesh(mergeGeos(fitt), wreckVcolMat));
@@ -1051,7 +1052,7 @@ function applyState(t) {
       const inCut = p === 0 && L[i].x > 26 && L[i].z > 0 && L[i].y < 8.6 && SHARED.cut.value > 0.15;
       const sub = inCut ? 0 : _v.y < -0.4 ? 0 : sstep(-0.4, 0.4, _v.y);
       if (inCut !== !!L[i].hidden) { L[i].hidden = inCut; _m3.fromArray(L[i].mat || (L[i].mat = im.instanceMatrix.array.slice(i * 16, i * 16 + 16))); if (inCut) _m3.makeScale(0, 0, 0); im.setMatrixAt(i, _m3); im.instanceMatrix.needsUpdate = true; }
-      const lv = base[i] * lightLevel(t, i + p * 5000) * sub;
+      const lv = base[i] * lightLevel(t, i + p * 5000, L[i].x) * sub;
       _c.copy(WIN_COL).multiplyScalar(lv * 2.2); im.setColorAt(i, _c);
       _c.copy(WIN_COL).multiplyScalar(lv * 0.16); hm.setColorAt(i, _c);
     }
@@ -1149,8 +1150,8 @@ function applyState(t) {
   // disturbances: break turbulence, bow plunge, final stern vortex
   const H0 = H.clone().applyMatrix4(partM[0]), H1 = H.clone().applyMatrix4(partM[1]);
   const st = new THREE.Vector3(-70, 0, 0).applyMatrix4(partM[1]);
-  U.uDist.value[0].set(H0.x, H0.z, 45, sstep(66, 70, t) * (1 - sstep(80, 90, t)) * 0.9);
-  U.uDist.value[1].set(H1.x + 20, H1.z, 60, sstep(74, 78, t) * (1 - sstep(84, 92, t)) * 0.7);
+  U.uDist.value[0].set(H0.x, H0.z, 38, sstep(66, 70, t) * (1 - sstep(80, 90, t)) * 0.32);
+  U.uDist.value[1].set(H1.x + 20, H1.z, 50, sstep(74, 78, t) * (1 - sstep(84, 92, t)) * 0.35);
   U.uDist.value[2].set(st.x, st.z, 55, sstep(88, 92, t) * (1 - sstep(93.5, 97, t)) * 0.9);
   U.uDist.value[3].set(0, 0, 0, 0);
   // ice visible only near the surface scenes
@@ -1208,7 +1209,7 @@ function applyCameraAndEnv(t) {
   hemi.color.setHex(under ? 0x2f6070 : 0x3d5070);
   key.intensity = deep ? 0.0 : under ? 0.75 : 1.1; rim.intensity = deep ? 0 : under ? 0.6 : (0.7 + 1.1 * sstep(60, 66, t));
   { const d = new THREE.Vector3().subVectors(c.tgt, c.pos).setY(0).normalize(); rim.position.copy(c.tgt).addScaledVector(d, 400).add(new THREE.Vector3(0, 160, 0)); rim.target.position.copy(c.tgt); rim.target.updateMatrixWorld(); }
-  renderer.toneMappingExposure = deep ? 1.0 : under ? 1.35 : (1.0 + 0.3 * sstep(60, 68, t));
+  renderer.toneMappingExposure = deep ? 1.0 : under ? 1.45 : (1.0 + 0.3 * sstep(60, 68, t) + 0.25 * sstep(78, 82, t));
   rov.forEach((s, i) => {
     s.intensity = deep ? 260 : 0;
     const side = new THREE.Vector3().crossVectors(new THREE.Vector3().subVectors(c.tgt, c.pos).normalize(), new THREE.Vector3(0, 1, 0)).normalize();
