@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>예체능 입시 유형 자가진단</title>
+<meta name="claude:search" content="미술 계열 대입 준비생이 내신, 실기 위치, 수능 등급, 출신고를 입력하면 원서 유형 A~D와 수시·정시 원서 배분을 바로 보여주는 자가진단 도구입니다. 입장권 모양의 결과 카드와 내신·실기·수능 관문 판정, 원서 9장 배분 칩, 위험 요인과 다음 할 일이 함께 나옵니다. 미대 입시 진단표, 수시 정시 포트폴리오 계산기와 비슷합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE everyday tool for students and parents, calm and direct
+   IDEA an admission ticket: 실기는 무기, 내신과 수능은 입장권 — the result is printed as a ticket with gate stamps
+   PICTURE the live ticket with the type letter, three gate checks and nine application-slot chips
+   COLOUR navy ground band, white panels, coral for warning, teal for opportunity, mustard for caution (same as the video deck)
+   TYPE Noto Sans KR 900 for the type letter and titles, 400/500 for text
+   LAYOUT laptop: inputs left 38%, ticket right; phone: title, ticket, inputs (result stays first) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12142a);--ink:light-dark(#1a1a2e,#eef0f8);--ff:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;--mute:light-dark(#5d6078,#a7aac4);--navy:#23264a;--panel:light-dark(#f1f2f6,#1d2040);--line:light-dark(#d9dbe5,#34386a);--coral:#f25f4c;--teal:light-dark(#21867a,#3cc2b0);--mus:light-dark(#b97c00,#f2b134);--violet:light-dark(#5a52e0,#8f88ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.top{background:var(--navy);color:#fff;padding-bottom:clamp(20px,3vw,32px)}
+.top h1{font-size:clamp(30px,4.5vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;font-weight:900;text-wrap:balance}
+.top p{margin:0;color:#d6d8ea;max-width:62ch}
+.wrap{max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:28px;align-items:start}
+.panel{background:var(--panel);border-radius:14px;padding:22px}
+h2{font-size:22px;line-height:1.25;margin:0 0 14px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 8px}
+label.q{display:block;font-weight:700;margin:16px 0 6px}
+label.q:first-of-type{margin-top:0}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px/1.2 var(--ff);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+:root[data-theme=dark] .seg button[aria-pressed=true]{background:#4a4f95}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button[aria-pressed=true]{background:#4a4f95}}
+.seg button:focus-visible,input:focus-visible,.btn:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.num{display:flex;align-items:center;gap:12px}
+input[type=range]{flex:1;accent-color:var(--coral);height:44px}
+.num output{font:900 26px/1 var(--ff);min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.conv{font-size:13px;color:var(--mute)}
+.ticket{position:relative;background:var(--navy);color:#fff;border-radius:18px;padding:26px 44px 26px 36px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:center;overflow:hidden}
+.ticket::before,.ticket::after{content:"";position:absolute;width:34px;height:34px;border-radius:50%;background:var(--bg);top:50%;transform:translateY(-50%)}
+.ticket::before{left:-17px}.ticket::after{right:-17px}
+.letter{font:900 clamp(72px,10vw,110px)/1 var(--ff);color:var(--coral);letter-spacing:-.04em}
+.tname{font:900 clamp(22px,3vw,30px)/1.2 var(--ff);margin:0 0 6px}
+.tline{margin:0;color:#d6d8ea}
+.tmeta{grid-column:1/-1;border-top:2px dashed #4b4f80;margin-top:10px;padding-top:12px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#c9cbe0}
+.tmeta b{color:#fff}
+.gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.gate{background:var(--panel);border-radius:12px;padding:14px 16px}
+.gate .k{font-size:14px;color:var(--mute);margin:0}
+.gate .v{font:900 20px/1.3 var(--ff);margin:4px 0}
+.gate .why{font-size:13px;color:var(--mute);margin:0}
+.stamp{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.ok{color:var(--teal)}.ok .stamp{background:var(--teal)}
+.mid{color:var(--mus)}.mid .stamp{background:var(--mus)}
+.no{color:var(--coral)}.no .stamp{background:var(--coral)}
+.slots{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,3fr);gap:14px}
+.slotrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{flex:1 1 0;min-width:64px;min-height:64px;border-radius:10px;padding:8px;font-size:13px;line-height:1.3;font-weight:700;color:#fff;display:flex;align-items:flex-end}
+.chip.c1{background:#2a9d8f}.chip.c2{background:#6c63ff}.chip.c3{background:#f25f4c}.chip.c4{background:#8d8fa8}.chip.c5{background:#b97c00}.chip.empty{background:transparent;border:2px dashed var(--line);color:var(--mute)}
+.fit{margin-top:18px}
+.fr{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar{height:12px;border-radius:6px;background:var(--panel);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--mute);border-radius:6px;transition:width .35s}
+.fr.on .bar i{background:var(--coral)}.fr.on{font-weight:700}
+.fr span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+ul.l{margin:0;padding-left:1.2em}ul.l li{margin:6px 0}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.flow div{border-radius:12px;padding:14px 16px;background:var(--panel);border:2px solid transparent}
+.flow div.cur{border-color:var(--coral)}
+.flow b{display:block;font-size:17px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--coral);color:#fff;font:700 15px var(--ff);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+#copied{font-size:14px;color:var(--teal)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
+@media(max-width:600px){.gates,.flow,.cols{grid-template-columns:minmax(0,1fr)}.slots{grid-template-columns:minmax(0,1fr)}.ticket{grid-template-columns:minmax(0,1fr)}.letter{font-size:72px}.fr{grid-template-columns:6.5em minmax(0,1fr) 2.6em}table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>예체능 입시 유형 자가진단</h1>
+<p>내신·실기·수능 세 가지를 넣으면 원서 유형(A~D)과 수시 6장·정시 3장 배분이 바로 나옵니다. 「예체능 대입 입시에 대한 고찰」 영상의 판단 기준을 그대로 옮겼습니다.</p>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<section class="panel" aria-labelledby="inT">
+<h2 id="inT">내 현재 위치</h2>
+<label class="q">내신 등급제</label>
+<div class="seg" data-k="sys"><button data-v="9">9등급제 (현 고3·N수)</button><button data-v="5">5등급제 (현 고2 이하)</button></div>
+<label class="q" for="nae">전 과목 내신 평균</label>
+<div class="num"><input id="nae" type="range" min="1" max="9" step="0.1"><output id="naeO"></output></div>
+<p class="conv" id="naeC"></p>
+<label class="q">실기 위치 (같은 유형, 연합 모의 실기 기준)</label>
+<div class="seg" data-k="sil"><button data-v="top">상위 10%</button><button data-v="up">10~30%</button><button data-v="mid">30~60%</button><button data-v="low">그 아래·미정</button></div>
+<label class="q" for="sun">수능(모의고사) 국·영·탐 평균 등급</label>
+<div class="num"><input id="sun" type="range" min="1" max="9" step="0.1"><output id="sunO"></output></div>
+<p class="hint">수능은 2028학년도에도 9등급 그대로입니다. 최근 모의고사 기준으로 넣으세요.</p>
+<label class="q">출신 고교</label>
+<div class="seg" data-k="sch"><button data-v="ye">예고</button><button data-v="jung">예술중점고</button><button data-v="il">일반고</button></div>
+<label class="q">희망 계열</label>
+<div class="seg" data-k="maj"><button data-v="d">디자인</button><button data-v="f">순수미술</button></div>
+<div class="acts"><button class="btn ghost" id="reset" type="button">예시값으로 되돌리기</button></div>
+<p class="note">처음 값은 예시 학생입니다(9등급 3.4, 실기 10~30%, 수능 2.8, 일반고).</p>
+</section>
+
+<section class="res" aria-live="polite">
+<div class="ticket">
+<div class="letter" id="tL">D</div>
+<div><p class="tname" id="tN"></p><p class="tline" id="tS"></p></div>
+<div class="tmeta" id="tM"></div>
+</div>
+<div class="gates" id="gates"></div>
+<h3>원서 배분</h3>
+<div class="slots">
+<div><span class="note">수시 6장</span><div class="slotrow" id="su"></div></div>
+<div><span class="note">정시 3장 (가·나·다)</span><div class="slotrow" id="jeong"></div></div>
+</div>
+<p class="note" id="extra"></p>
+<div class="fit"><h3>유형 적합도</h3><div id="fit"></div></div>
+<div class="acts"><button class="btn" id="copy" type="button">상담용 결과 복사</button><span id="copied"></span></div>
+</section>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+<div><h2>놓치기 쉬운 위험</h2><ul class="l" id="risk"></ul></div>
+<div><h2>지금 할 일</h2><ul class="l" id="todo"></ul></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>수능 가채점 후 원서 방향</h2>
+<div class="flow" id="flow">
+<div data-r="1"><b>3등급 이내</b>4년제 정시 실기·비실기 3장 주력. 전문대 수시 2차는 쓰지 않음</div>
+<div data-r="2"><b>4등급대</b>4년제 정시 1~2장(실기 비중 높은 곳) + 전문대 수시 2차와 비교 후 결정</div>
+<div data-r="3"><b>5등급 이하</b>상위 전문대 수시 2차 주력, 정시는 중위권 전문대 보험</div>
+</div>
+<p class="note">전문대 수시 2차에 합격하면 4년제 정시는 지원할 수 없습니다. 원서 전에 가채점으로 먼저 판단하세요.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>판단 근거가 된 수치</h2>
+<div class="scroll"><table>
+<thead><tr><th>항목</th><th>수치</th><th>출처·기준</th></tr></thead>
+<tbody>
+<tr><td>실기·실적 위주 전형 모집인원 (2027)</td><td class="n">수시 21,954 / 정시 4,574</td><td>대교협 시행계획, 전 계열</td></tr>
+<tr><td>서울과기대 실기 1단계 통과자 평균 (산디·시디)</td><td class="n">2.07 / 2.12</td><td>미대 입시 정보 사이트 공개 통계, 9등급</td></tr>
+<tr><td>국민대 학생부종합 시각디자인 평균</td><td class="n">3.09 (상위 9명 2등급대)</td><td>2024 입결, 미대 입시 정보 사이트</td></tr>
+<tr><td>홍익대 정시 / 디자인학부(서울)</td><td class="n">4.86 / 2.56 대1</td><td>2026 정시, 베리타스알파</td></tr>
+<tr><td>숙명여대 서양화 / 경희대 나군 실기</td><td class="n">15.57 / 10.51 대1</td><td>2026 정시, 대학·언론 발표</td></tr>
+<tr><td>전문대 수시 / 정시 비중</td><td class="n">90.7% / 9.3%</td><td>2026 전문대교협 시행계획</td></tr>
+<tr><td>9등급 2등급 이내 ≈ 5등급 1등급</td><td class="n">상위 11% ≈ 10%</td><td>등급제 정의</td></tr>
+</tbody></table></div>
+<p class="note">이 진단은 영상의 판단 기준을 단순화한 참고용입니다. 대학별 반영 교과·실기 유형·수능 반영 비율에 따라 결과가 달라지므로, 최종 원서는 개별 상담으로 확정하세요. 5등급제 → 9등급 환산은 누적 비율 기준 근사치입니다.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={sys:"9",nae:3.4,sil:"up",sun:2.8,sch:"il",maj:"d"};
+let st=Object.assign({},DEF);
+try{const s=JSON.parse(localStorage.getItem("yechae-diag")||"null");if(s)st=Object.assign(st,s)}catch(e){}
+// grade -> percentile at band midpoints, then back to 9-grade equivalent
+const P9=[2,7.5,17,31.5,50,68.5,83,92.5,98],P5=[5,22,50,78,95];
+const lerp=(arr,g)=>{const i=Math.min(Math.max(g,1),arr.length)-1,a=Math.floor(i),b=Math.min(a+1,arr.length-1);return arr[a]+(arr[b]-arr[a])*(i-a)};
+const inv9=p=>{if(p<=P9[0])return 1;for(let i=0;i<8;i++){if(p<=P9[i+1])return i+1+(p-P9[i])/(P9[i+1]-P9[i])}return 9};
+const eq9=()=>st.sys==="9"?st.nae:inv9(lerp(P5,st.nae));
+const clamp01=x=>Math.max(0,Math.min(1,x));
+const silS={top:1,up:.75,mid:.4,low:.1};
+const SIL={top:"상위 10%",up:"10~30%",mid:"30~60%",low:"그 아래"};
+const SCH={ye:"예고",jung:"예술중점고",il:"일반고"};
+const TYPES={
+A:{n:"균형형",s:"내신·실기·수능이 고르게 받쳐주는 학생. 수시 실기를 주력으로, 정시는 보험.",su:[["단계형 실기","c1"],["단계형 실기","c1"],["단계형 실기","c1"],["학생부종합 비실기","c2"],["학생부종합 비실기","c2"],["일괄합산 실기 상향","c3"]],je:[["정시 실기 보험","c4"],["정시 실기 보험","c4"],["정시 비실기 보험","c4"]]},
+B:{n:"실기 몰빵형",s:"실기는 최상위인데 내신이 약한 학생. 일괄합산 실기로 승부하되 정시 3장은 반드시 준비.",su:[["일괄합산 실기 상향","c3"],["일괄합산 실기 상향","c3"],["일괄합산 실기 적정","c1"],["일괄합산 실기 적정","c1"],["일괄합산 실기 안정","c4"],["일괄합산 실기 안정","c4"]],je:[["실기 비중 높은 정시","c3"],["실기 비중 높은 정시","c3"],["실기 비중 높은 정시","c3"]]},
+C:{n:"내신형",s:"내신이 강하고 실기가 약한 학생. 비실기 학생부종합·교과가 주력, 실기는 보조.",su:[["학생부종합 비실기","c2"],["학생부종합 비실기","c2"],["학생부종합 비실기","c2"],["교과 비실기","c2"],["교과 비실기","c2"],["단계형 실기","c1"]],je:[["수능 100% 비실기","c4"],["수능 100% 비실기","c4"],["정시 보험","c4"]]},
+D:{n:"수능형",s:"수능이 강점인 학생. 수시는 꼭 가고 싶은 곳만 쓰고 정시를 주력으로. 수시 납치 주의.",su:[["꼭 가고 싶은 곳","c3"],["꼭 가고 싶은 곳","c3"],["꼭 가고 싶은 곳","c3"],["비움","empty"],["비움","empty"],["비움","empty"]],je:[["정시 주력","c1"],["정시 주력","c1"],["정시 주력","c1"]]},
+E:{n:"재설계형 (A~D 밖)",s:"세 축 모두 아직 약한 단계. 수도권·지방 실기와 전문대를 함께 설계하고, 남은 기간 한 축을 끌어올리기.",su:[["수도권·지방 실기","c4"],["수도권·지방 실기","c4"],["수도권·지방 실기","c4"],["수도권·지방 실기","c4"],["상향 1장","c3"],["상향 1장","c3"]],je:[["중위권 전문대 보험","c5"],["4년제 실기 정시","c4"],["4년제 실기 정시","c4"]]}
+};
+function score(){
+  const n=eq9(),s=st.sun,k=silS[st.sil];
+  const nA=clamp01((4-n)/1.5),sA=clamp01((5.5-s)/1.6);
+  const fit={
+    A:(clamp01((3.5-n)/1)*.4+k*.35+sA*.25)*(st.sil==="low"?.5:1),
+    B:(st.sil==="top"?1:st.sil==="up"?.45:0)*(n>=4?1:n>=3?.75:.35),
+    C:clamp01((2.6-n)/1)*(1-k*.6),
+    D:clamp01((3.6-s)/1.2)*(st.sil==="top"?.5:1)*(n<=2?.6:1),
+  };
+  let best="E",bv=.42;for(const t in fit){if(fit[t]>bv){bv=fit[t];best=t}}
+  return{n,s,fit,best};
+}
+function gate(v,ok,mid){return v<=ok?"ok":v<=mid?"mid":"no"}
+const LBL={ok:"통과권",mid:"경계",no:"어려움"};
+function render(){
+  const r=score(),T=TYPES[r.best];
+  document.querySelectorAll(".seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(st[g.dataset.k]===b.dataset.v))));
+  const nae=$("nae");nae.max=st.sys==="9"?9:5;if(st.nae>+nae.max)st.nae=+nae.max;nae.value=st.nae;$("naeO").textContent=(+st.nae).toFixed(1);
+  $("naeC").textContent=st.sys==="5"?`9등급 환산 약 ${r.n.toFixed(1)}등급 (누적 비율 근사)`:`5등급제 학년이라면 '2등급 이내' ≈ '1등급' 수준입니다.`;
+  $("sun").value=st.sun;$("sunO").textContent=(+st.sun).toFixed(1);
+  $("tL").textContent=r.best==="E"?"E":r.best;$("tN").textContent=`유형 ${r.best} · ${T.n}`;$("tS").textContent=T.s;
+  $("tM").innerHTML=`<span>내신 <b>${r.n.toFixed(1)}</b> (9등급 기준)</span><span>실기 <b>${SIL[st.sil]}</b></span><span>수능 국·영·탐 <b>${(+st.sun).toFixed(1)}</b></span><span><b>${SCH[st.sch]}</b> · ${st.maj==="d"?"디자인":"순수미술"}</span>`;
+  const g1=gate(r.n,2.5,3.3),g2=gate(r.n,2.3,3.0),g3=gate(r.s,3.0,3.9);
+  const G=[["단계형 실기 1단계",g1,"서울과기대 통과자 평균 2.07~3.29"],["비실기 인서울",g2,"상위권 현실선: 9등급 2등급 이내"],["4년제 정시",g3,"국·영·탐 3등급 이내면 기회"]];
+  $("gates").innerHTML=G.map(x=>`<div class="gate"><p class="k">${x[0]}</p><p class="v ${x[1]}"><span class="stamp"></span>${LBL[x[1]]}</p><p class="why">${x[2]}</p></div>`).join("");
+  $("su").innerHTML=T.su.map(c=>`<div class="chip ${c[1]}">${c[0]}</div>`).join("");
+  $("jeong").innerHTML=T.je.map(c=>`<div class="chip ${c[1]}">${c[0]}</div>`).join("");
+  $("extra").textContent=r.best==="E"||r.s>4?"전문대 수시는 4년제 수시 6회 제한 밖이라 별도로 쓸 수 있습니다. 단, 합격하면 4년제 정시 지원이 막힙니다.":"";
+  const names={A:"A 균형형",B:"B 실기 몰빵형",C:"C 내신형",D:"D 수능형"};
+  $("fit").innerHTML=Object.keys(r.fit).map(t=>{const p=Math.round(r.fit[t]*100);return`<div class="fr ${t===r.best?"on":""}"><span>${names[t]}</span><div class="bar"><i style="width:${p}%"></i></div><span>${p}</span></div>`}).join("");
+  const risk=[],todo=[];
+  if(g1==="no")risk.push("단계형 실기전형은 1단계 내신에서 걸러질 가능성이 큽니다. 실기 실력과 무관하게 지원 목록에서 빼는 것이 안전합니다.");
+  if(st.sil==="top"&&r.n>3)risk.push("실기 최상위라도 수시 6장이 모두 떨어지면 수능 없이는 갈 곳이 없습니다. 정시 3장을 반드시 열어 두세요.");
+  if(r.s<=3&&st.sil!=="top")risk.push("수능이 강점인데 수시를 넓게 쓰면 '수시 납치'로 더 좋은 정시 기회를 잃을 수 있습니다.");
+  if(r.s>3.9)risk.push("4년제 정시는 수능 60 : 실기 40 구조가 많아 실기로 뒤집기 어렵습니다. 실기 최저 기준(총점 60% 미만 불합격)을 둔 대학도 확인하세요.");
+  if(st.sch==="ye")risk.push("예고는 실기 상위권끼리 내신을 다투므로 내신 필터 전형이 불리합니다. 일괄합산 실기·순수미술에서 강점을 살리세요.");
+  if(st.sch==="il"&&st.maj==="f")risk.push("순수미술 최상위권은 예고 강세입니다. 일반고라면 단계형 실기와 정시로 우회하는 설계가 유리합니다.");
+  if(st.sch==="jung")risk.push("예술중점고의 미술 교과 이수 기록은 비실기 학생부종합에서 가장 큰 무기입니다. 세특·창체에 연결해 두세요.");
+  if(st.sys==="5")risk.push("5등급제 성적을 9등급 입결에 그대로 대면 크게 오판합니다. 항상 환산값으로 비교하세요.");
+  todo.push(r.s<=3.9?"국·영·탐 3과목 수능 준비를 고3 1학기까지 유지하기":"정시를 열지 닫을지 6월 모의고사 결과로 결정하기");
+  todo.push(st.sil==="top"||st.sil==="up"?"지원 대학의 실기 유형별로 연합 모의 실기 위치를 다시 확인하기":"실기 유형 하나에 집중해 상위 30% 진입을 목표로 잡기");
+  todo.push(r.n<=3?"지원 후보 대학의 1단계 교과 반영 과목·배수 확인하기":"내신 필터가 없는 일괄합산·정시 위주로 후보 대학 다시 뽑기");
+  todo.push("수능 가채점 직후 아래 흐름표로 전문대 수시 2차 여부 결정하기");
+  $("risk").innerHTML=(risk.length?risk:["뚜렷한 구조적 위험은 보이지 않습니다. 대학별 반영 교과와 실기 유형만 정밀 확인하세요."]).map(x=>`<li>${x}</li>`).join("");
+  $("todo").innerHTML=todo.map(x=>`<li>${x}</li>`).join("");
+  const row=r.s<=3?"1":r.s<5?"2":"3";
+  document.querySelectorAll("#flow div").forEach(d=>d.classList.toggle("cur",d.dataset.r===row));
+  try{localStorage.setItem("yechae-diag",JSON.stringify(st))}catch(e){}
+  render.text=`[예체능 입시 자가진단 결과]\n유형 ${r.best} ${T.n}\n내신 ${(+st.nae).toFixed(1)} (${st.sys}등급제, 9등급 환산 ${r.n.toFixed(1)}) / 실기 ${SIL[st.sil]} / 수능 국영탐 ${(+st.sun).toFixed(1)} / ${SCH[st.sch]} · ${st.maj==="d"?"디자인":"순수미술"}\n관문: 단계형 실기 ${LBL[g1]}, 비실기 ${LBL[g2]}, 정시 ${LBL[g3]}\n수시: ${T.su.map(c=>c[0]).join(", ")}\n정시: ${T.je.map(c=>c[0]).join(", ")}`;
+}
+document.querySelectorAll(".seg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st[g.dataset.k]=b.dataset.v;if(g.dataset.k==="sys")st.nae=b.dataset.v==="5"?2.6:3.4;render()}));
+$("nae").addEventListener("input",e=>{st.nae=+e.target.value;render()});
+$("sun").addEventListener("input",e=>{st.sun=+e.target.value;render()});
+$("reset").addEventListener("click",()=>{st=Object.assign({},DEF);render()});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(render.text);$("copied").textContent="복사했습니다. 상담 신청서에 붙여 넣으세요."}catch(e){$("copied").textContent="복사가 막혀 있습니다. 결과 카드를 캡처해 보내 주세요."}});
+render();
+}
+</script>
+</body>
+</html>

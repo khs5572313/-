@@ -100,7 +100,7 @@ pres.addSection({ title: "오프닝" });
   const s = newSlide("STATEMENT_DARK", "오프닝", "질문 하나", "실기전형인데, 실기장 입장 학생의 내신 평균이",
 `[훅 0:40~1:30]
 숫자 하나 보시죠. 2.07. 서울과학기술대학교 산업디자인 수시 실기전형에서 1단계를 통과한 학생들의 내신 평균으로 공개된 수치입니다.
-실기전형인데 평균이 2등급 초반입니다. 이 전형은 1단계에서 학생부 100%로 8배수를 먼저 뽑고, 그 학생들만 2단계 실기를 봅니다.
+실기전형인데 평균이 2등급 초반입니다. 이 전형은 1단계에서 학생부 교과 100%로 모집인원의 여러 배수, 2026 요강 기준 10배수를 먼저 뽑고, 그 학생들만 2단계 실기를 봅니다.
 무슨 뜻일까요? 그림을 아무리 잘 그려도, 내신이 받쳐주지 않으면 실기 시험장에 들어갈 기회조차 없다는 뜻입니다.
 "실기로 승부하겠다"는 말, 오늘 그 말을 데이터로 하나씩 따져보겠습니다.`);
   txt(s, "2.07", { x: 0.8, y: 2.4, w: 6, h: 2.2, fontSize: 140, bold: true, color: C.accent1, fontFace: "Arial" });
@@ -108,7 +108,7 @@ pres.addSection({ title: "오프닝" });
   card(s, 7.6, 2.6, 4.9, 2.1, C.background1);
   txt(s, [
     { text: "서울과기대 산업디자인 · 수시 실기", options: { bold: true, color: C.text2, fontSize: 16, breakLine: true } },
-    { text: "1단계 학생부 100% (8배수)", options: { color: C.text1, fontSize: 15, breakLine: true } },
+    { text: "1단계 학생부 교과 100% (다배수)", options: { color: C.text1, fontSize: 15, breakLine: true } },
     { text: "→ 2단계 실기 100%", options: { color: C.text1, fontSize: 15, breakLine: true } },
     { text: "1단계 통과자 평균 2.07 / 최저 2.51", options: { color: C.accent1, bold: true, fontSize: 15 } },
   ], { x: 7.9, y: 2.85, w: 4.4, h: 2.2, paraSpaceAfter: 6 });
@@ -197,7 +197,7 @@ pres.addSection({ title: "2. 수시 실기·비실기의 진실" });
 {
   const s = newSlide("CONTENT", "2. 수시 실기·비실기의 진실", "02 수시 실기의 진실", "단계형 실기전형: 내신이 '입장권'이다",
 `[수시 1 4:40~5:50]
-서울과기대 실기전형을 학과별로 보겠습니다. 1단계 학생부 100%로 8배수, 2단계 실기 100%입니다.
+서울과기대 실기전형을 학과별로 보겠습니다. 1단계 학생부 교과 100%로 다배수, 2026학년도 요강 기준 10배수를 뽑고, 2단계 실기 100%입니다.
 1단계 통과자 평균이 산업디자인 2.07, 시각디자인 2.12. 2024학년도 자료로 금속공예디자인 2.67, 도예 2.82, 조형예술 3.29입니다.
 보시면 디자인 계열은 2등급 초반, 공예·순수 계열은 2등급 후반에서 3등급 초반입니다. 같은 대학 안에서도 학과에 따라 입장권 가격이 다릅니다.
 그래서 일반고 학생에게 단계형 전형은 오히려 무기입니다. 실기 최상위권 예고생과 정면승부 하기 전에, 내신에서 먼저 이길 수 있으니까요.
@@ -214,7 +214,7 @@ pres.addSection({ title: "2. 수시 실기·비실기의 진실" });
   card(s, 8.6, 1.9, 4.1, 4.5, C.background2);
   txt(s, [
     { text: "전형 구조", options: { bold: true, fontSize: 18, color: C.text2, breakLine: true } },
-    { text: "1단계 학생부 100% (8배수)", options: { bullet: true, breakLine: true } },
+    { text: "1단계 교과 100% (10배수)", options: { bullet: true, breakLine: true } },
     { text: "2단계 실기 100%", options: { bullet: true, breakLine: true } },
     { text: "판단 기준", options: { bold: true, fontSize: 18, color: C.accent1, breakLine: true } },
     { text: "내신 2등급대 + 실기 상위권 → 적극 지원", options: { bullet: true, breakLine: true } },
@@ -445,35 +445,34 @@ pres.addSection({ title: "5. 전문대의 진실" });
   source(s, "전문대교협 2026 시행계획(대학저널) · 한국대학신문 [2026 전문대 정시] 1만5126명 선발");
 }
 
-// 15. Kaywon table
+// 15. Kaywon (verified-only)
 {
-  const s = newSlide("CONTENT", "5. 전문대의 진실", "05 전문대의 진실", "상위 전문대 정시는 오히려 더 좁다",
+  const s = newSlide("CONTENT", "5. 전문대의 진실", "05 전문대의 진실", "상위 전문대: 정시는 좁은 문, 수시 2차는 열린 문",
 `[전문대 2 14:10~15:10]
-상위 전문대 사례로 계원예술대학교를 보겠습니다. 2026학년도 정시 모집인원은 전체 265명입니다.
-진학사에 공개된 경쟁률을 보면, 영상디자인과는 수시 1차 30.5대 1, 정시는 37.5대 1입니다. 광고·브랜드디자인과도 수시 1차 9.4대 1, 정시 13대 1입니다. 정시가 오히려 더 높습니다. 4년제에서 떨어진 학생들이 좁은 정시 문으로 한꺼번에 몰리기 때문입니다.
-그런데 눈여겨볼 칸이 있습니다. 수시 2차. 시각디자인과 2.4대 1, 영상디자인과 3.65대 1입니다.
-수시 2차는 수능 이후에 원서를 받습니다. 그리고 전문대 수시는 4년제 수시 6회 제한에 포함되지 않습니다. 진짜 틈새는 여기입니다.
-단, 이 수치는 연도 표기가 명확하지 않은 자료라 대학 공식 발표로 꼭 다시 확인해야 합니다.`);
-  const hdr = (t) => ({ text: t, options: { bold: true, color: C.background1, fill: { color: C.text2 }, fontSize: 16, align: "center", valign: "middle" } });
-  const c = (t, o) => ({ text: t, options: Object.assign({ fontSize: 18, align: "center", valign: "middle", color: C.text1 }, o || {}) });
-  const lab = (t) => ({ text: t, options: { fontSize: 16, bold: true, color: C.text2, fill: { color: C.background2 }, valign: "middle" } });
-  const hot = { bold: true, color: C.accent3, fill: { color: "E3F4F1" } };
-  const red = { bold: true, color: C.accent1 };
-  s.addTable([
-    [hdr("학과"), hdr("수시 1차"), hdr("수시 2차"), hdr("정시")],
-    [lab("시각디자인과"), c("26.33"), c("2.4", hot), c("–")],
-    [lab("영상디자인과"), c("30.5"), c("3.65", hot), c("37.5", red)],
-    [lab("광고·브랜드디자인과"), c("9.4"), c("–"), c("13", red)],
-    [lab("디지털미디어디자인과"), c("–"), c("–"), c("15.5", red)],
-  ], { x: 0.6, y: 1.9, w: 8.2, colW: [2.8, 1.8, 1.8, 1.8], rowH: 0.8, border: { type: "solid", pt: 1, color: "D9DBE5" }, objectName: "kaywonTable" });
-  card(s, 9.2, 1.9, 3.5, 4.0, C.background2);
+상위 전문대 사례로 계원예술대학교를 보겠습니다. 2026학년도 정시 모집인원은 전 학과를 다 합쳐 265명입니다.
+이 좁은 문으로 누가 몰릴까요? 4년제 수시에서 떨어진 학생, 4년제 정시와 함께 원서를 쓰는 학생이 한꺼번에 들어옵니다. 상위 전문대일수록 정시는 '마지막 피난처'가 되기 때문에, 정시로 가면 더 좋은 전문대에 간다는 생각은 상위권 전문대에서는 성립하기 어렵습니다.
+반대로 눈여겨볼 시기가 있습니다. 수시 2차입니다. 입시 사이트에 공개된 계원예대 영상디자인과 수시 2차 경쟁률은 3.6대 1 수준이었습니다.
+수시 2차는 수능 이후에 원서를 받고, 전문대 수시는 4년제 수시 6회 제한에 포함되지 않습니다. 진짜 틈새는 여기입니다.
+학과별 정시 최종 경쟁률은 대학 공식 발표로 꼭 직접 확인해 보세요.`);
+  card(s, 0.6, 1.9, 5.9, 4.5, C.background2);
+  dot(s, 0.9, 2.15, 0.6, "!", C.accent1, 22);
+  txt(s, "정시: 좁은 문", { x: 1.7, y: 2.2, w: 4.6, h: 0.5, fontSize: 22, bold: true, color: C.accent1 });
+  txt(s, "265명", { x: 0.9, y: 2.95, w: 5.3, h: 1.0, fontSize: 54, bold: true, color: C.text2, fontFace: "Arial" });
+  txt(s, "2026 정시 모집인원 (전 학과 합계)", { x: 0.9, y: 3.95, w: 5.3, h: 0.4, fontSize: 14, color: C.accent5 });
   txt(s, [
-    { text: "핵심", options: { bold: true, fontSize: 18, color: C.text2, breakLine: true } },
-    { text: "정시 > 수시 1차 (영상·광고)", options: { bullet: true, color: C.accent1, bold: true, breakLine: true } },
-    { text: "수시 2차가 진짜 틈새", options: { bullet: true, color: C.accent3, bold: true, breakLine: true } },
-    { text: "정시 모집 전체 265명", options: { bullet: true } },
-  ], { x: 9.5, y: 2.15, w: 3.0, h: 3.6, fontSize: 15, paraSpaceAfter: 10 });
-  source(s, "진학사 계원예술대학교 입시정보(연도 표기 불명확 → 대학 공식 발표로 재확인 필수) · 한국대학신문(정시 265명)");
+    { text: "4년제 수시 탈락자 + 4년제 정시 병행자가 동시 유입", options: { bullet: true, breakLine: true } },
+    { text: "상위 전문대 정시 = 마지막 피난처 → 경쟁 집중", options: { bullet: true } },
+  ], { x: 0.9, y: 4.6, w: 5.3, h: 1.6, fontSize: 15, paraSpaceAfter: 8 });
+  card(s, 6.8, 1.9, 5.9, 4.5, C.background2);
+  dot(s, 7.1, 2.15, 0.6, "+", C.accent3, 22);
+  txt(s, "수시 2차: 열린 문", { x: 7.9, y: 2.2, w: 4.6, h: 0.5, fontSize: 22, bold: true, color: C.accent3 });
+  txt(s, "3.6대1", { x: 7.1, y: 2.95, w: 5.3, h: 1.0, fontSize: 54, bold: true, color: C.accent3, fontFace: "Arial" });
+  txt(s, "영상디자인과 수시 2차 (입시 사이트 공개치)", { x: 7.1, y: 3.95, w: 5.3, h: 0.4, fontSize: 14, color: C.accent5 });
+  txt(s, [
+    { text: "수능 이후 원서 접수 → 가채점 보고 결정 가능", options: { bullet: true, breakLine: true } },
+    { text: "전문대 수시는 4년제 수시 6회 제한 밖", options: { bullet: true } },
+  ], { x: 7.1, y: 4.6, w: 5.3, h: 1.6, fontSize: 15, paraSpaceAfter: 8 });
+  source(s, "한국대학신문 [2026 정시/계원예술대학교] 정시 265명 · 입시 사이트(ipsihogu) 2026 수시 2차 경쟁률 · 학과별 정시 최종치는 대학 공시 확인");
 }
 
 // 16. Susi 2nd round trap
