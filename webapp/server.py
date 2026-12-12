@@ -8,18 +8,22 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel
 
 from docread import config
 from docread.pipeline import Options, load, restructure, run, save
 from docread.profiles import PROFILES
+from tutor import config as tutor_config
+from tutor import service as tutor_service
+from tutor.subjects import SUBJECTS
 
 JOBS_DIR = os.path.join(config.DATA_DIR, "jobs")
 STATIC = os.path.join(os.path.dirname(__file__), "static")
@@ -173,3 +177,66 @@ def job_file(job_id: str, path: str):
     if not full.startswith(d + os.sep) or not os.path.isfile(full) or "/input/" in full[len(d):] + "/":
         raise HTTPException(404, "파일 없음")
     return FileResponse(full, filename=os.path.basename(full) if not full.endswith(".png") else None)
+
+
+# ---------- 문제풀이 비서 ----------
+
+def _ndjson(events):
+    for ev in events:
+        yield json.dumps(ev, ensure_ascii=False) + "\n"
+
+
+@app.get("/tutor")
+def tutor_page():
+    return FileResponse(os.path.join(STATIC, "tutor.html"))
+
+
+@app.get("/api/tutor/subjects")
+def tutor_subjects():
+    return [{"key": s.key, "label": s.label, "enabled": s.enabled} for s in SUBJECTS.values()]
+
+
+@app.post("/api/tutor/solve")
+async def tutor_solve(files: list[UploadFile] = File(default=[]), text: str = Form(""),
+                      subject: str = Form(tutor_config.DEFAULT_SUBJECT), dual: bool = Form(False)):
+    tmp = os.path.join(config.DATA_DIR, "tutor_tmp", uuid.uuid4().hex)
+    os.makedirs(tmp)
+    paths, total = [], 0
+    for i, uf in enumerate(files):
+        if not uf.filename:
+            continue
+        name = re.sub(r"[^\w.\-가-힣]", "_", os.path.basename(uf.filename))
+        data = await uf.read()
+        total += len(data)
+        if total > tutor_config.MAX_UPLOAD_BYTES:
+            raise HTTPException(413, "업로드 용량 초과(40MB)")
+        path = os.path.join(tmp, f"{i:02d}_{name}")
+        with open(path, "wb") as f:
+            f.write(data)
+        paths.append(path)
+
+    def events():
+        try:
+            yield from tutor_service.solve(paths, text, subject, dual)
+        except Exception as e:  # 스트림 도중 예외도 화면에 보이게
+            yield {"type": "error", "message": f"{type(e).__name__}: {e}"}
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    return StreamingResponse(_ndjson(events()), media_type="application/x-ndjson")
+
+
+class FollowupBody(BaseModel):
+    session: str
+    question: str
+
+
+@app.post("/api/tutor/followup")
+def tutor_followup(body: FollowupBody):
+    def events():
+        try:
+            yield from tutor_service.followup(body.session, body.question)
+        except Exception as e:
+            yield {"type": "error", "message": f"{type(e).__name__}: {e}"}
+
+    return StreamingResponse(_ndjson(events()), media_type="application/x-ndjson")
