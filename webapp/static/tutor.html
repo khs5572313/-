@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문제풀이 비서</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #fff; --text: #1b1f24; --muted: #6a737d; --line: #e1e4e8;
+  --accent: #2457d6; --err: #c62828; --warn: #b26a00; --ok: #1e7f4f; --soft: #eef3ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111418; --panel: #1a1f25; --text: #e6e9ed; --muted: #98a2ad; --line: #2c333b;
+          --accent: #7aa2ff; --err: #ff7b72; --warn: #e3b341; --ok: #56d39b; --soft: #1d2740; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 -apple-system, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+header { padding: 12px 18px; border-bottom: 1px solid var(--line); background: var(--panel); display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+header h1 { font-size: 18px; margin: 0; }
+header span { color: var(--muted); font-size: 13px; }
+header a { margin-left: auto; font-size: 13px; color: var(--accent); }
+main { max-width: 860px; margin: 0 auto; padding: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+label.small { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+select, textarea, input[type=text], button { font: inherit; color: var(--text); }
+select, textarea, input[type=text] { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+textarea { min-height: 90px; resize: vertical; }
+button { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; width: 100%; margin-top: 12px; }
+button:disabled { opacity: .5; cursor: default; }
+.drop { border: 2px dashed var(--line); border-radius: 10px; padding: 18px; text-align: center; color: var(--muted); cursor: pointer; }
+.drop.over { border-color: var(--accent); color: var(--accent); }
+.thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.thumbs div { position: relative; }
+.thumbs img { height: 84px; border-radius: 6px; border: 1px solid var(--line); display: block; }
+.thumbs .pdf { height: 84px; width: 70px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; }
+.thumbs button { position: absolute; top: -8px; right: -8px; padding: 0 6px; border-radius: 50%; font-size: 12px; line-height: 20px; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.status { color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.spin { width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: s 0.8s linear infinite; }
+@keyframes s { to { transform: rotate(360deg); } }
+.badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.badge { font-size: 13px; padding: 2px 10px; border-radius: 12px; border: 1px solid currentColor; }
+.b-ok { color: var(--ok); } .b-warn { color: var(--warn); } .b-err { color: var(--err); }
+.answer h3 { font-size: 16px; margin: 18px 0 6px; padding-left: 8px; border-left: 4px solid var(--accent); }
+.answer h3:first-child { margin-top: 0; }
+.answer p { margin: 6px 0; }
+.answer ul, .answer ol { margin: 6px 0; padding-left: 22px; }
+.answer table { border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+.answer th, .answer td { border: 1px solid var(--line); padding: 4px 8px; }
+.answer code { background: var(--soft); padding: 0 4px; border-radius: 4px; }
+.qa { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+.qa .q { background: var(--soft); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; font-size: 15px; }
+.meta { font-size: 12px; color: var(--muted); margin-top: 12px; }
+.err { color: var(--err); }
+.follow { display: flex; gap: 8px; margin-top: 12px; }
+.follow input { flex: 1; }
+.follow button { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>문제풀이 비서</h1><span>문제 사진이나 텍스트를 올리면 정답·풀이·개념을 설명합니다</span>
+  <a href="/">정밀 판독기 →</a>
+</header>
+<main>
+  <div class="card">
+    <label class="small" for="subject">과목</label>
+    <select id="subject"></select>
+
+    <label class="small">문제 사진 (여러 장 가능 · 화면 캡처는 Ctrl+V로 붙여넣기)</label>
+    <div class="drop" id="drop">여기를 눌러 사진 선택, 촬영 또는 끌어다 놓기</div>
+    <input type="file" id="file" accept="image/*,.pdf,.heic,.heif" multiple hidden>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="hint">문제 하나만 나오게 찍으면 가장 정확합니다. 자료(표·그래프)와 선지가 모두 보여야 합니다.</div>
+
+    <label class="small" for="text">문제 텍스트 또는 질문 (선택)</label>
+    <textarea id="text" placeholder="예) 3번 문제 ㄷ이 왜 틀렸는지 모르겠어요 / 문제를 직접 입력해도 됩니다"></textarea>
+
+    <div class="row" style="margin-top:10px">
+      <label><input type="checkbox" id="dual"> 이중 풀이로 정답 대조 (정확도↑, 비용 약 2배)</label>
+    </div>
+    <button class="primary" id="go">풀이 받기</button>
+  </div>
+
+  <div class="card" id="out" hidden>
+    <div class="badges" id="badges"></div>
+    <div class="answer" id="answer"></div>
+    <div id="qas"></div>
+    <div class="status" id="status" hidden><div class="spin"></div><span></span></div>
+    <div class="follow" id="follow" hidden>
+      <input type="text" id="fq" placeholder="이해 안 되는 부분을 더 물어보세요 (예: ②번은 왜 틀려요?)">
+      <button id="fgo">질문</button>
+    </div>
+    <div class="meta" id="meta"></div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let files = [], session = null, busy = false, totalCost = 0;
+
+// ---------- 과목 ----------
+fetch('/api/tutor/subjects').then(r => r.json()).then(list => {
+  $('subject').innerHTML = list.map(s =>
+    `<option value="${s.key}" ${s.enabled ? '' : 'disabled'}>${s.label}${s.enabled ? '' : ' (준비 중)'}</option>`).join('');
+});
+
+// ---------- 파일 ----------
+function addFiles(list) {
+  for (const f of list) if (f && files.length < 6) files.push(f);
+  renderThumbs();
+}
+function renderThumbs() {
+  $('thumbs').innerHTML = '';
+  files.forEach((f, i) => {
+    const d = document.createElement('div');
+    d.innerHTML = f.type.startsWith('image/') ? `<img src="${URL.createObjectURL(f)}">` : `<div class="pdf">${esc(f.name.slice(-12))}</div>`;
+    const x = document.createElement('button'); x.textContent = '×'; x.title = '빼기';
+    x.onclick = () => { files.splice(i, 1); renderThumbs(); };
+    d.appendChild(x); $('thumbs').appendChild(d);
+  });
+}
+$('drop').onclick = () => $('file').click();
+$('file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+['dragover', 'dragenter'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => addFiles(e.dataTransfer.files));
+document.addEventListener('paste', e => {
+  const imgs = [...e.clipboardData.items].filter(i => i.type.startsWith('image/')).map(i => {
+    const b = i.getAsFile(); return new File([b], `capture_${Date.now()}.png`, { type: b.type });
+  });
+  if (imgs.length) { e.preventDefault(); addFiles(imgs); }
+});
+
+// ---------- 마크다운(필요한 만큼만) ----------
+function esc(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function inline(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>'); }
+function md(src) {
+  src = src.replace(/\[\[META\]\][\s\S]*$/, '').replace(/\[\[MET?A?\]?\]?$/, '');
+  const lines = src.split('\n'); let html = '', list = null, table = [];
+  const flushList = () => { if (list) { html += `</${list}>`; list = null; } };
+  const flushTable = () => {
+    if (!table.length) return;
+    const rows = table.filter(r => !/^\s*\|?\s*:?-{2,}/.test(r)).map(r => r.trim().replace(/^\||\|$/g, '').split('|'));
+    html += '<table>' + rows.map((r, i) => '<tr>' + r.map(c => i ? `<td>${inline(c.trim())}</td>` : `<th>${inline(c.trim())}</th>`).join('') + '</tr>').join('') + '</table>';
+    table = [];
+  };
+  for (const ln of lines) {
+    if (/^\s*\|.*\|\s*$/.test(ln)) { flushList(); table.push(ln); continue; } else flushTable();
+    let m;
+    if ((m = ln.match(/^#{1,4}\s+(.*)/))) { flushList(); html += `<h3>${inline(m[1])}</h3>`; }
+    else if ((m = ln.match(/^\s*[-*]\s+(.*)/))) { if (list !== 'ul') { flushList(); html += '<ul>'; list = 'ul'; } html += `<li>${inline(m[1])}</li>`; }
+    else if ((m = ln.match(/^\s*\d+[.)]\s+(.*)/))) { if (list !== 'ol') { flushList(); html += '<ol>'; list = 'ol'; } html += `<li>${inline(m[1])}</li>`; }
+    else if (ln.trim() === '') { flushList(); }
+    else { flushList(); html += `<p>${inline(ln)}</p>`; }
+  }
+  flushList(); flushTable();
+  return html;
+}
+
+// ---------- 스트리밍 ----------
+async function streamTo(resp, target) {
+  if (!resp.ok) { target.innerHTML = `<p class="err">요청 실패 (${resp.status}) ${esc(await resp.text())}</p>`; return null; }
+  const reader = resp.body.getReader(), dec = new TextDecoder();
+  let buf = '', text = '', done = null;
+  for (;;) {
+    const { value, done: end } = await reader.read();
+    if (end) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i); buf = buf.slice(i + 1);
+      if (!line.trim()) continue;
+      const ev = JSON.parse(line);
+      if (ev.type === 'status') setStatus(ev.text);
+      else if (ev.type === 'session') session = ev.session;
+      else if (ev.type === 'text') { setStatus(null); text += ev.text; target.innerHTML = md(text); }
+      else if (ev.type === 'error') { setStatus(null); target.innerHTML += `<p class="err">${esc(ev.message)}</p>`; }
+      else if (ev.type === 'done') { done = ev; target.innerHTML = md(ev.body); }
+    }
+  }
+  setStatus(null);
+  return done;
+}
+function setStatus(t) { $('status').hidden = !t; if (t) $('status').querySelector('span').textContent = t; }
+
+function showBadges(ev) {
+  const b = [], m = ev.meta || {}, v = ev.verdict || {};
+  const conf = { high: ['확신도 높음', 'b-ok'], medium: ['확신도 보통', 'b-warn'], low: ['확신도 낮음', 'b-err'] }[m.confidence];
+  if (conf) b.push(`<span class="badge ${conf[1]}">${conf[0]}</span>`);
+  if (v.agree === true) b.push('<span class="badge b-ok">이중 풀이 정답 일치</span>');
+  if (v.needs_review) b.push(`<span class="badge b-err" title="${esc(v.reasons.join(' / '))}">선생님 확인 필요: ${esc(v.reasons.join(', '))}</span>`);
+  if (m.unit) b.push(`<span class="badge" style="color:var(--muted)">${esc(m.unit)}</span>`);
+  $('badges').innerHTML = b.join('');
+}
+function showCost(u) {
+  if (!u) return;
+  totalCost = u.estimated_cost_usd || 0;
+  $('meta').textContent = `${u.model} · 입력 ${u.input_tokens + u.cache_write_tokens + u.cache_read_tokens}토큰(캐시 ${u.cache_read_tokens}) · 출력 ${u.output_tokens}토큰 · 이 문제 누적 약 $${totalCost.toFixed(3)} (약 ${Math.round(totalCost * 1450)}원)`;
+}
+
+$('go').onclick = async () => {
+  if (busy) return;
+  if (!files.length && !$('text').value.trim()) { alert('문제 사진을 올리거나 문제를 입력해 주세요.'); return; }
+  busy = true; $('go').disabled = true; session = null;
+  $('out').hidden = false; $('answer').innerHTML = ''; $('qas').innerHTML = ''; $('badges').innerHTML = '';
+  $('meta').textContent = ''; $('follow').hidden = true;
+  setStatus('문제를 보내는 중…');
+  const fd = new FormData();
+  files.forEach(f => fd.append('files', f, f.name));
+  fd.append('text', $('text').value); fd.append('subject', $('subject').value); fd.append('dual', $('dual').checked);
+  try {
+    const ev = await streamTo(await fetch('/api/tutor/solve', { method: 'POST', body: fd }), $('answer'));
+    if (ev) { showBadges(ev); showCost(ev.usage); $('follow').hidden = false; }
+  } catch (e) { $('answer').innerHTML += `<p class="err">${esc(String(e))}</p>`; setStatus(null); }
+  busy = false; $('go').disabled = false;
+};
+
+async function ask() {
+  const q = $('fq').value.trim();
+  if (!q || !session || busy) return;
+  busy = true; $('fgo').disabled = true; $('fq').value = '';
+  const box = document.createElement('div'); box.className = 'qa';
+  box.innerHTML = `<div class="q">${esc(q)}</div><div class="answer"></div>`;
+  $('qas').appendChild(box);
+  setStatus('답변을 준비하는 중…');
+  try {
+    const ev = await streamTo(await fetch('/api/tutor/followup', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session, question: q }) }),
+      box.querySelector('.answer'));
+    if (ev) showCost(ev.usage);
+  } catch (e) { box.innerHTML += `<p class="err">${esc(String(e))}</p>`; setStatus(null); }
+  busy = false; $('fgo').disabled = false;
+}
+$('fgo').onclick = ask;
+$('fq').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) ask(); });
+</script>
+</body>
+</html>
