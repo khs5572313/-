@@ -146,3 +146,27 @@ python -m pytest -q    # API 키 없이 실행됨 (가짜 엔진 사용)
 | `docread/word.py` | Word(.docx) 전사본·정리본 생성 |
 | `docread/evaluate.py` | 정답 대비 정확도 측정 |
 | `webapp/` | 업로드·검수 웹 화면 |
+
+## 한글(HWPX) 양식 자동 채우기 — `skills/hwpx-autofill`
+
+한글 HWPX 양식(보고서·기획서·제안요청서)을 주고 새 주제를 말하면, 글꼴·크기·표·여백·로고·글머리(□ ○ - ※)는 그대로 두고 내용만 바꾼 HWPX를 만듭니다. Claude 스킬로 올려 쓰거나 명령줄로 직접 돌릴 수 있습니다.
+
+```bash
+python skills/hwpx-autofill/scripts/hwpx_autofill.py inspect 양식.hwpx          # 문단 지도
+python skills/hwpx-autofill/scripts/hwpx_autofill.py fill 양식.hwpx 내용.json -o 결과.hwpx
+python skills/hwpx-autofill/scripts/hwpx_autofill.py check 결과.hwpx --template 양식.hwpx
+```
+
+| 흔한 실패 | 이 엔진의 대응 |
+|---|---|
+| 글자를 바꾸면 한 줄에 겹쳐 보임 | 바뀐 문단의 줄 배치 캐시(`linesegarray`)를 지워 한글이 다시 배치하게 함 |
+| 글머리·들여쓰기가 사라지거나 본문이 글머리 서식(굵은 글꼴)으로 바뀜 | 양식 문단의 `  ○ ` 접두어를 자동으로 붙이고, 글머리가 따로 된 조각(run)은 그대로 둠 |
+| 항목 개수가 양식과 달라 구조가 어긋남 | `{"like": 문단ID}`로 □·○ 서식을 빌려 줄을 늘리고, `null`로 남는 줄을 지움 |
+| `OOO`, `00억원`, `폰트_15 POINT` 같은 예시 문구가 남음 | `check`가 잔존 문구를 찾아 알려 줌 |
+| HWP(바이너리)를 그대로 넣음 | 바로 거절하고 HWPX로 다시 저장하라고 안내 |
+
+claude.ai에 올릴 때는 `skills/hwpx-autofill` 폴더를 zip으로 묶어 [설정 → 기능 → 스킬 → 업로드]에 넣습니다.
+
+```bash
+cd skills && zip -r hwpx-autofill.zip hwpx-autofill
+```
